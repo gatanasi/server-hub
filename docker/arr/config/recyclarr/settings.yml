@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://schemas.recyclarr.dev/latest/settings-schema.json
+
+# Recyclarr server settings: https://recyclarr.dev/reference/settings/server/
+# Read once at startup; a deploy recreates the container, so changes here apply on deploy.
+server:
+  schedule:
+    # Same daily-at-midnight (TZ) sync that the v8 image's default CRON_SCHEDULE (@daily) gave.
+    cron: 0 0 * * *
+  logging:
+    # Without a TTY the server logs JSON lines; text keeps `docker logs` / journalctl readable.
+    format: text
