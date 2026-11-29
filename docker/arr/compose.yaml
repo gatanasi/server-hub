@@ -259,7 +259,7 @@ services:
 
   # --- Quality Profile Sync ---
   recyclarr:
-    image: ghcr.io/recyclarr/recyclarr:8.8.1@sha256:3e9c41b9ec29bbf65fe846864058730d321a21f7695d8c0d9437b73e34d50ad9
+    image: ghcr.io/recyclarr/recyclarr:9.0.0@sha256:4973d11b18b5ef09fb226f4161eecb16434ff7e6b43c56d50fceb52fb22c66c7
     container_name: recyclarr
     logging: *logging
     user: ${PUID}:${PGID}
@@ -267,15 +267,20 @@ services:
       - ./config/recyclarr:/config
     environment:
       - TZ=${TZ}
+      # v9 runs a server that refuses to start without a key (>= 32 chars). The API port (7982)
+      # stays unpublished: run the CLI with `docker exec recyclarr recyclarr sync`.
+      - RECYCLARR_API_KEY=${RECYCLARR_API_KEY}
       - SONARR_URL=${SONARR_URL}
       - SONARR_API_KEY=${SONARR_API_KEY}
       - RADARR_URL=${RADARR_URL}
       - RADARR_API_KEY=${RADARR_API_KEY}
     networks:
       - arr-net
+    # Must stay running: the server runs the sync schedule set in config/recyclarr/settings.yml.
     restart: unless-stopped
-    # No healthcheck: recyclarr is a cron scheduler (tini -> supercronic) with no server to
-    # probe. If supercronic dies the container exits and the restart policy brings it back.
+    # No healthcheck override: the image's own check polls /livez on the unpublished management
+    # port (7983), which opens only once startup (migrations, config validation, guide download)
+    # finishes. An invalid config makes the server exit 1, so it fails the deploy's health wait.
 
   # --- Requests ---
   seerr:

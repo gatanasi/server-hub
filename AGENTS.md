@@ -72,7 +72,7 @@ While GitOps is the default, you can trigger deployments manually from the `depl
 -   **Variables:** Prefer passing variables via `-e` (extra vars) or defining them in inventory over hardcoding.
 
 ### Docker Compose
--   **Healthchecks:** Mandatory. Used by Ansible to determine if a deployment succeeded. Two exceptions, each with a comment in the compose file: one-shot jobs (`restart: "no"`, gating another service through `service_completed_successfully`), whose exit code is the check; and schedulers with nothing to probe (e.g. recyclarr), whose process exit already triggers the restart policy.
+-   **Healthchecks:** Mandatory. Used by Ansible to determine if a deployment succeeded. An image's own `HEALTHCHECK` counts (e.g. gluetun, recyclarr); say so in a comment instead of overriding it. Two exceptions, each with a comment in the compose file: one-shot jobs (`restart: "no"`, gating another service through `service_completed_successfully`), whose exit code is the check; and schedulers with nothing to probe, whose process exit already triggers the restart policy.
 -   **Restart Policies:** Use `restart: always` or `unless-stopped`.
 -   **Versions:** Pin image versions (e.g., `image: n8n:1.2.3`). Avoid `latest` tags in production.
 -   **State:** Bind mounts under the app directory are fine and preferred for files someone edits or browses; named volumes suit data nobody touches by hand. Proxmox backups of each guest are the backup of record and cover both. Don't move existing data between the two for backups. The Ansible volume playbook only archives named volumes. See `docs/BACKUP_STRATEGY.md`.
