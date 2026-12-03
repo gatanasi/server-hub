@@ -65,7 +65,7 @@ services:
 
   # --- Extraction Manager ---
   unpackerr:
-    image: golift/unpackerr:v1.0.1@sha256:fc8b69571033f197d4db5cf22a573acb3bb891c9f8033431b9a1fcf679ca3e9c
+    image: golift/unpackerr:v1.1.0@sha256:d4896bf1426ed8a0b5fbcc33e7280e90a110b0c3f83c06ab78b9b5d0c1f7a1a4
     container_name: unpackerr
     logging: *logging
     user: ${PUID}:${PGID}
@@ -111,7 +111,7 @@ services:
 
   # --- The "Managers" ---
   radarr:
-    image: lscr.io/linuxserver/radarr:7.0.3@sha256:044788f5508b7f67a3e0368cdd142c77c4d4cd5aec2efaba53e1a68b6b6231e7
+    image: lscr.io/linuxserver/radarr:7.0.3@sha256:77dff080a4596fc5d13ed3af0753aa34747d7b600b8d7b831b6f5bb9e1cbeb9b
     container_name: radarr
     logging: *logging
     environment:
@@ -159,7 +159,7 @@ services:
       start_interval: 5s
 
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:3.1.0@sha256:2806c9b763810589c42157730d547c293639e55c7610e9f5069314854639ec48
+    image: lscr.io/linuxserver/prowlarr:3.1.0@sha256:5411875d60114c4cedeb0a681b531da790b22e1901d7b15563a742dccea6e628
     container_name: prowlarr
     logging: *logging
     environment:
@@ -201,7 +201,7 @@ services:
       start_interval: 5s
 
   bazarr:
-    image: lscr.io/linuxserver/bazarr:1.6.2@sha256:b3db4247d3afa0c68bc5aa311bedd67b1caf4b3eabc3a85577682970435d5013
+    image: lscr.io/linuxserver/bazarr:1.6.2@sha256:77e30b8d0b2c2c5e23b011bb14b37ca590f17627bf2f0b4852323a3e6acd3ec6
     container_name: bazarr
     logging: *logging
     environment:
