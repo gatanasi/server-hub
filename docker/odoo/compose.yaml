@@ -8,7 +8,7 @@ x-logging: &logging
 
 services:
   odoo:
-    image: odoo:19.0-20261123@sha256:c30b26d599d06c2fe9ce5c215725f034ad7636326b4f9ce2469eabb5e59ea1a3
+    image: odoo:20.0-20261123@sha256:de237d2dcc399adff4ed49efedc85acd3e70aaac0c54ae12345ceb29b63632fe
     depends_on:
       db:
         condition: service_healthy
@@ -36,7 +36,7 @@ services:
       start_period: 120s
 
   db:
-    image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
     environment:
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
