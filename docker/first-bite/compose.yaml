@@ -32,7 +32,7 @@ services:
 
   first-bite:
     container_name: first-bite
-    image: ghcr.io/gatanasi/first-bite:v1.5.0@sha256:5e3a82f4ccfdae46bd4a227e8ea651dda0c681f1e6e81dc9b81388dedefa0566
+    image: ghcr.io/gatanasi/first-bite:v1.5.1@sha256:1c5b73814316168d24d6fb9b876e926d5dd7651c94e1f171ea59c72c9e093838
     restart: unless-stopped
     env_file:
       - path: .env
