@@ -8,7 +8,7 @@ x-logging: &logging
 
 services:
     mariadb:
-        image: mariadb:13.1.2@sha256:b7738e01f283ab4d79d96777a587bb8dc2ad057554a11231e7c8d363a5892e6d
+        image: mariadb:13.1.2@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c
         logging: *logging
         environment:
             MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD environment variable is required}
@@ -21,7 +21,7 @@ services:
             - /home/dolibarr_mariadb:/var/lib/mysql
 
     web:
-        image: dolibarr/dolibarr:24.0.4@sha256:4224c5930f71b74685116772cccbc07beacf8f7a29556384fd7464836fe9ea03
+        image: dolibarr/dolibarr:24.0.4@sha256:8cb93a77d3a5b61be736e27b0161b176cd30bd7246c8a54b3ed2c324dc2baa7d
         logging: *logging
         environment:
             DOLI_INIT_DEMO: ${DOLI_INIT_DEMO:-0}
