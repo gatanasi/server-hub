@@ -26,7 +26,7 @@ IMAGE_PATH="$3"
 # --- Template Creation ---
 echo "Creating VM ${VMID} for ${DISTRO} from image ${IMAGE_PATH}..."
 # No VLAN tag on net0: the UniFi switch port for the Proxmox host assigns the VM network.
-qm create "${VMID}" --memory 4096 --cores 4 --cpulimit 4 --name "${DISTRO}" --cpu x86-64-v4 --machine q35,viommu=intel --ostype l26 --agent enabled=1 --net0 virtio,bridge=vmbr0,firewall=1 --onboot 1 --tags "${DISTRO}" --template 1
+qm create "${VMID}" --memory 4096 --cores 4 --cpulimit 4 --name "${DISTRO}" --cpu x86-64-v4 --machine q35,viommu=intel --ostype l26 --agent enabled=1 --net0 virtio,bridge=vmbr0,firewall=1 --onboot 1 --tags "${DISTRO}"
 
 # --- Secure Boot Logic ---
 # Determine if Secure Boot should be enabled based on Distro
@@ -58,8 +58,9 @@ qm set "${VMID}" --boot c --bootdisk scsi0
 qm set "${VMID}" --serial0 socket --vga serial0
 
 echo "Resizing disk..."
-qm disk resize "${VMID}" scsi0 5G
+qm disk resize "${VMID}" scsi0 10G
 
+qm template "${VMID}"
 echo "VM template ${VMID} (${DISTRO}) created successfully."
 
 exit 0
