@@ -186,6 +186,17 @@ IN SSH(ACCEPT) -source dc/github-runner -log info
 GROUP common-logging
 ```
 
+## VMID 231
+- Hostname: devbox
+- Type: qemu
+- IP: 10.10.10.231
+- Firewall rules
+```text
+GROUP common-noise
+GROUP common-allow
+GROUP common-logging
+```
+
 ## VMID 249
 - Hostname: vpn-arg
 - Type: qemu
