@@ -124,6 +124,8 @@ To avoid documentation drift, this README does not duplicate app name lists.
 - [docs/BACKUP_STRATEGY.md](docs/BACKUP_STRATEGY.md): backup and restore
   architecture, workflows, and safety checks
 - [docs/ROADMAP.md](docs/ROADMAP.md): planned services and infrastructure decisions
+- [docs/DEVBOX_SETUP.md](docs/DEVBOX_SETUP.md): rebuilding the AI-agent dev VM
+  and the decisions behind it
 - [lxc/ollama/README.md](lxc/ollama/README.md): notes for Ollama LXC and ROCm tuning
 
 ## Roadmap
