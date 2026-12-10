@@ -111,7 +111,7 @@ services:
 
   # --- The "Managers" ---
   radarr:
-    image: lscr.io/linuxserver/radarr:7.0.3@sha256:77dff080a4596fc5d13ed3af0753aa34747d7b600b8d7b831b6f5bb9e1cbeb9b
+    image: lscr.io/linuxserver/radarr:7.0.3@sha256:aadd795db4c32fd8a94afce373491d37e8030a1c876b845b5eb37f18e79b9bda
     container_name: radarr
     logging: *logging
     environment:
@@ -159,7 +159,7 @@ services:
       start_interval: 5s
 
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:3.1.0@sha256:5411875d60114c4cedeb0a681b531da790b22e1901d7b15563a742dccea6e628
+    image: lscr.io/linuxserver/prowlarr:3.1.0@sha256:425932f2e287921add8ce5378730de5120e4375f697006d948f1cd6abc209f67
     container_name: prowlarr
     logging: *logging
     environment:
@@ -201,7 +201,7 @@ services:
       start_interval: 5s
 
   bazarr:
-    image: lscr.io/linuxserver/bazarr:1.6.2@sha256:77e30b8d0b2c2c5e23b011bb14b37ca590f17627bf2f0b4852323a3e6acd3ec6
+    image: lscr.io/linuxserver/bazarr:1.6.2@sha256:0cefde35456b7091f6431186d125f70b979584f1761b88e06656384a8e53fada
     container_name: bazarr
     logging: *logging
     environment:
