@@ -37,7 +37,10 @@ Each config file on the VM has a comment pointing back here, except
 2. Before first boot, set the clone's cloud-init user (`qm set <vmid> --ciuser <user>`)
    and resources, then resize the disk. Otherwise the template's default
    `ubuntu` user is created alongside yours.
-3. Add the guest firewall rules from [guest-firewalls.md](../proxmox/guest-firewalls.md).
+3. The template uses DHCP. Reserve a fixed address for the VM on the router and
+   point the `devbox` alias in `cluster.fw` ([firewall.md](../proxmox/firewall.md))
+   at it, so the firewall rules that use the alias match.
+4. Add the guest firewall rules from [guest-firewalls.md](../proxmox/guest-firewalls.md).
 
 ## 2. Base system
 
@@ -169,12 +172,26 @@ WantedBy=timers.target
 | `~/.profile` | login shells (`sh -l`, `bash -l`, SSH) |
 | `~/.bashrc` | interactive bash, including T3's `bash -lic` PATH probe |
 
-All three produce the same order with no duplicates: mise shims, `~/.local/bin`,
-the system directories, then `~/go/bin`. In `.profile` and `.bashrc`, each entry
-is added behind a `case ":$PATH:"` guard, so sourcing the file again doesn't
-duplicate it. `995-path.conf`:
+All three give the same order: mise shims, `~/.local/bin`, the system
+directories, then `~/go/bin`. `995-path.conf`:
 ```ini
 PATH=${HOME}/.local/share/mise/shims:${HOME}/.local/bin:${PATH:-/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin}:${HOME}/go/bin
+```
+
+`~/.profile` and `~/.bashrc` end with the same block. In `~/.profile` it
+replaces the stock `$HOME/bin` and `$HOME/.local/bin` blocks. Each entry is
+added only when it's missing, so `.profile` sourcing `.bashrc`, or sourcing
+either file again, doesn't duplicate it:
+```sh
+# devbox setup and rationale: server-hub docs/DEVBOX_SETUP.md
+# Same block in ~/.profile and ~/.bashrc. Keep it in sync with
+# ~/.config/environment.d/995-path.conf, which systemd --user services read instead.
+for _d in "$HOME/.local/bin" "$HOME/.local/share/mise/shims"; do
+    case ":$PATH:" in *":$_d:"*) ;; *) PATH="$_d:$PATH" ;; esac
+done
+unset _d
+case ":$PATH:" in *":$HOME/go/bin:"*) ;; *) PATH="$PATH:$HOME/go/bin" ;; esac
+export PATH
 ```
 
 After changing `995-path.conf`, reboot, or run `systemctl --user set-environment PATH=…`
@@ -261,9 +278,12 @@ systemctl --user daemon-reload && systemctl --user enable --now mise-upgrade.tim
   ln -s ~/projects/ai/AGENTS.md ~/.agents/AGENTS.md
   for d in ~/.claude ~/.codex ~/.agents; do ln -s ~/projects/ai/skills "$d/skills"; done
   ```
-- **T3 Code** installs under `~/.t3` and runs as the user unit
-  `t3code.service`, listening on localhost only. It needs linger (above) so it
-  starts at boot.
+- **T3 Code** installs under `~/.t3` with its own installer. `t3 up` creates
+  the user unit `t3code.service` and `90-t3code-protect.conf` drop-ins that
+  reserve memory for T3 and SSH and lower their OOM scores. `t3 update`
+  rewrites the unit for each new version, so none of these files are written
+  by hand. The server listens on localhost only and needs linger (above) to
+  start at boot.
 - **Playwright browsers** follow each project's pinned version (`--with-deps`
   installs the OS libraries):
   ```bash
