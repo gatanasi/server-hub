@@ -194,6 +194,7 @@ GROUP common-logging
 ```text
 GROUP common-noise
 GROUP common-allow
+OUT DROP -dest dc/local-network -log debug # Block outbound to home LAN
 GROUP common-logging
 ```
 
