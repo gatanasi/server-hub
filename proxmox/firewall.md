@@ -10,6 +10,7 @@ enable: 1
 
 caddy 10.10.10.130
 deployer 10.10.10.230
+devbox 10.10.10.231
 gateway 10.10.0.1 # UCG Fiber
 gateway-v6 fe80::fcf2:13ff:febc:a282 # UCG Fiber IPv6
 gateway-vm 10.10.10.1 # UCG Fiber VM
@@ -21,10 +22,12 @@ mac-mini 10.10.0.50
 pve-01 10.10.10.10
 vm-network 10.10.10.0/24
 vpn-arg 10.10.10.249
+vpn-ubiquiti 192.168.2.0/24
 
 [IPSET allowed-ssh]
 
 dc/deployer
+dc/devbox
 dc/mac-mini
 
 [IPSET ubiquiti-gateway]
@@ -39,6 +42,7 @@ GROUP common-noise
 GROUP common-allow
 IN ACCEPT -source dc/local-network -p tcp -dport 8006 -log nolog # Proxmox GUI
 IN ACCEPT -source dc/homepage -p tcp -dport 8006 -log nolog # Homepage, read-only API token
+IN ACCEPT -source dc/vpn-ubiquiti -p tcp -dport 8006 -log nolog # Access from VPN
 GROUP common-logging
 
 [group arr-stack]
