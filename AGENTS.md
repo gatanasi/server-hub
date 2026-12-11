@@ -39,16 +39,24 @@ The system follows a strict GitOps model:
 ## 3. Operational Guidelines
 
 ### 3.1. Working with Secrets (CRITICAL)
--   **NEVER** commit plain-text `.env` files.
+-   **NEVER** commit plain-text `.env` files, or write decrypted secrets to disk.
 -   **ALWAYS** use `.env.enc` encrypted with SOPS/age.
--   **To edit secrets:**
+-   **NEVER** decrypt a whole file (`sops -d`, `sops decrypt`, or `sops <file>` / `sops edit`, which open it decrypted in an editor), and never read the private age key. Change one key at a time instead; values must be JSON-quoted:
     ```bash
-    sops --input-type dotenv --output-type dotenv .env.enc
+    # List key names: they are stored in plain text, only values are encrypted
+    grep -v '^sops_' docker/<app>/.env.enc | cut -d= -f1
+
+    # Add or update a key (--value-stdin keeps the value out of the process list)
+    printf '%s' '"new-value"' | sops set --value-stdin --input-type dotenv --output-type dotenv docker/<app>/.env.enc '["KEY"]'
+
+    # Remove a key
+    sops unset --input-type dotenv --output-type dotenv docker/<app>/.env.enc '["KEY"]'
+
+    # Create a new file from stdin (no plaintext on disk), then add the rest with `sops set`
+    printf 'FIRST_KEY=value\n' | sops encrypt --input-type dotenv --output-type dotenv \
+      --filename-override docker/<app>/.env.enc > docker/<app>/.env.enc
     ```
--   **To create new secrets:**
-    ```bash
-    sops --input-type dotenv --output-type dotenv -e .env > .env.enc
-    ```
+-   The interactive human workflow (editor, decrypt to view) lives in `docs/GITOPS_SETUP.md`; agents don't use it.
 
 ### 3.2. Adding a New Application
 1.  **Create Directory:** `mkdir docker/<app-name>`
