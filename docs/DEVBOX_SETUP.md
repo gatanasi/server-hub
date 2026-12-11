@@ -5,9 +5,9 @@
 `devbox` is a Proxmox VM dedicated to AI coding agents (Claude Code, Codex and
 the Antigravity CLI, driven through T3 Code) that build personal projects.
 
-This guide covers the internal setup and the reasoning behind it: toolchains,
-PATH handling, automatic updates and system tuning. Creating the VM, networking
-and credentials are done by hand and only outlined here.
+This guide covers what sets this VM apart from the other guests, and why:
+toolchains, PATH handling, automatic updates and system tuning. Steps every
+guest shares, such as networking, are done by hand and left out.
 
 Each config file on the VM has a comment pointing back here, except
 `/etc/docker/daemon.json` (JSON has no comments).
@@ -37,10 +37,7 @@ Each config file on the VM has a comment pointing back here, except
 2. Before first boot, set the clone's cloud-init user (`qm set <vmid> --ciuser <user>`)
    and resources, then resize the disk. Otherwise the template's default
    `ubuntu` user is created alongside yours.
-3. The template uses DHCP. Reserve a fixed address for the VM on the router and
-   point the `devbox` alias in `cluster.fw` ([firewall.md](../proxmox/firewall.md))
-   at it, so the firewall rules that use the alias match.
-4. Add the guest firewall rules from [guest-firewalls.md](../proxmox/guest-firewalls.md).
+3. Add the guest firewall rules from [guest-firewalls.md](../proxmox/guest-firewalls.md).
 
 ## 2. Base system
 
@@ -67,14 +64,14 @@ ship AppArmor profiles that allow them.
 
 ### Vendor apt repositories
 
-Add each one with the vendor's official instructions. The resulting source
-lines are listed so a rebuild can be checked against them.
+Add each one with the vendor's official instructions, so it updates through
+apt (see [Updates](#updates)):
 
-| Package | Instructions | Source on devbox |
-|---|---|---|
-| `gh` | <https://github.com/cli/cli/blob/trunk/docs/install_linux.md> | `/etc/apt/sources.list.d/github-cli.list`: `deb [arch=amd64 signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main` |
-| `mise` | <https://mise.jdx.dev/installing-mise.html> (apt) | `/etc/apt/sources.list.d/mise.list`: `deb [arch=amd64 signed-by=/etc/apt/keyrings/mise-archive-keyring.gpg] https://mise.jdx.dev/deb stable main` |
-| `google-chrome-stable` | <https://www.google.com/chrome/> (Linux `.deb`) | `/etc/apt/sources.list.d/google-chrome.sources`, managed by the Chrome package; `/etc/default/google-chrome` sets `repo_add_once="false"` so it doesn't add a duplicate source |
+| Package | Instructions |
+|---|---|
+| `gh` | <https://github.com/cli/cli/blob/trunk/docs/install_linux.md> |
+| `mise` | <https://mise.jdx.dev/installing-mise.html> (apt) |
+| `google-chrome-stable` | <https://www.google.com/chrome/> (Linux `.deb`, which adds Google's apt repo) |
 
 Chrome is the browser `chrome-devtools-axi` drives.
 
@@ -168,9 +165,9 @@ WantedBy=timers.target
 
 | File | Read by |
 |---|---|
-| `~/.config/environment.d/995-path.conf` | `systemd --user` at boot, so `t3code.service` and every agent it starts. **Not** `~/.profile`. |
+| `~/.config/environment.d/995-path.conf` | `systemd --user` at boot, so T3 Code and every agent it starts. **Not** `~/.profile`. |
 | `~/.profile` | login shells (`sh -l`, `bash -l`, SSH) |
-| `~/.bashrc` | interactive bash, including T3's `bash -lic` PATH probe |
+| `~/.bashrc` | interactive bash, including the shell T3 Code reads `PATH` from |
 
 All three give the same order: mise shims, `~/.local/bin`, the system
 directories, then `~/go/bin`. `995-path.conf`:
@@ -195,8 +192,7 @@ export PATH
 ```
 
 After changing `995-path.conf`, reboot, or run `systemctl --user set-environment PATH=…`
-and then `systemctl --user restart t3code.service`. Running services keep the
-PATH they started with.
+and then `t3 service restart`. Running services keep the PATH they started with.
 
 ### mise
 
@@ -266,30 +262,29 @@ systemctl --user daemon-reload && systemctl --user enable --now mise-upgrade.tim
 
 ## 5. Agents, T3 Code and project tooling
 
-- **Agent CLIs** install into `~/.local/bin` with their own installers and
-  update themselves, not through apt or mise: Claude Code (native install),
-  Codex (standalone) and Antigravity (`agy`).
+- **Agent CLIs** (Claude Code, Codex, Antigravity `agy`) come from their own
+  installers and update themselves, not through apt or mise.
 - **Shared instructions and skills:** one `AGENTS.md` and one skills directory,
   kept in a separate repo, serve every agent through symlinks:
   ```bash
-  ln -s ~/projects/ai/AGENTS.md ~/.claude/CLAUDE.md
-  ln -s ~/projects/ai/AGENTS.md ~/.codex/AGENTS.md
-  ln -s ~/projects/ai/AGENTS.md ~/.gemini/GEMINI.md
-  ln -s ~/projects/ai/AGENTS.md ~/.agents/AGENTS.md
-  for d in ~/.claude ~/.codex ~/.agents; do ln -s ~/projects/ai/skills "$d/skills"; done
+  ln -s ~/projects/<agents-repo>/AGENTS.md ~/.claude/CLAUDE.md
+  ln -s ~/projects/<agents-repo>/AGENTS.md ~/.codex/AGENTS.md
+  ln -s ~/projects/<agents-repo>/AGENTS.md ~/.gemini/GEMINI.md
+  ln -s ~/projects/<agents-repo>/AGENTS.md ~/.agents/AGENTS.md
+  for d in ~/.claude ~/.codex ~/.agents; do ln -s ~/projects/<agents-repo>/skills "$d/skills"; done
   ```
-- **T3 Code** installs under `~/.t3` with its own installer. `t3 up` creates
-  the user unit `t3code.service` and `90-t3code-protect.conf` drop-ins that
-  reserve memory for T3 and SSH and lower their OOM scores. `t3 update`
-  rewrites the unit for each new version, so none of these files are written
-  by hand. The server listens on localhost only and needs linger (above) to
-  start at boot.
-- **Playwright browsers** follow each project's pinned version (`--with-deps`
-  installs the OS libraries):
+- **T3 Code** comes from its own installer and updates itself. It needs linger
+  (above) to start at boot:
   ```bash
-  cd ~/projects/first-bite/e2e && pnpm exec playwright install --with-deps chromium webkit
-  cd ~/projects/car-price-tracker/backend && go run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
+  curl -fsSL https://t3.codes/install.sh | sh
+  t3 up                                  # background service and remote access
+  t3 service protect                     # keep the server responsive when agents use up memory
+  sudo "$(command -v t3)" browser setup  # libraries and sandbox for T3's browser
   ```
+- **Playwright browsers** aren't installed globally. After a Playwright version
+  bump, install the browsers from inside the project, so they match its pinned
+  version: `pnpm exec playwright install --with-deps chromium`, or the
+  playwright-go CLI in Go projects. `--with-deps` adds the OS libraries.
 - **Credentials** for sops, GitHub and the agents are restored by hand and are
   not covered here.
 
@@ -300,11 +295,12 @@ systemctl --failed; systemctl --user --failed
 systemctl list-timers docker-prune.timer; systemctl --user list-timers mise-upgrade.timer
 sudo unattended-upgrade --dry-run
 
-# No duplicate PATH entries in a login shell
+# No duplicate PATH entries in a login shell (run over SSH)
 bash -lic 'printf "%s\n" "$PATH" | tr ":" "\n" | sort | uniq -d'
 
-# Per-repo versions in a non-interactive shell (this repo pins Node 24 in .nvmrc)
-cd ~/projects/shinydetailing && bash -c 'node -v; pnpm -v; go version; uv --version; sops --version'
+# Per-repo versions in a non-interactive shell: in a repo with an .nvmrc,
+# node -v prints the pinned version, not the global one
+cd ~/projects/<repo> && bash -c 'node -v; pnpm -v; go version; uv --version; sops --version'
 chrome-devtools-axi start && chrome-devtools-axi stop
 ```
 
