@@ -10,7 +10,7 @@ x-logging: &logging
 
 services:
   backend:
-    image: frappe/erpnext:v16.63.0@sha256:66f598e3a74c0daf05696974c7c8e96878e022a3d610fab13762e9ba85bc8316
+    image: frappe/erpnext:v16.63.0@sha256:6de1c47a36f474f626911c0a96cc0a55dbf45eeef2900f41f587bae073025452
     logging: *logging
     networks:
       - frappe_network
@@ -25,7 +25,7 @@ services:
       DB_PORT: "3306"
 
   configurator:
-    image: frappe/erpnext:v16.63.0@sha256:66f598e3a74c0daf05696974c7c8e96878e022a3d610fab13762e9ba85bc8316
+    image: frappe/erpnext:v16.63.0@sha256:6de1c47a36f474f626911c0a96cc0a55dbf45eeef2900f41f587bae073025452
     logging: *logging
     networks:
       - frappe_network
@@ -55,7 +55,7 @@ services:
       - logs:/home/frappe/frappe-bench/logs
 
   create-site:
-    image: frappe/erpnext:v16.63.0@sha256:66f598e3a74c0daf05696974c7c8e96878e022a3d610fab13762e9ba85bc8316
+    image: frappe/erpnext:v16.63.0@sha256:6de1c47a36f474f626911c0a96cc0a55dbf45eeef2900f41f587bae073025452
     logging: *logging
     networks:
       - frappe_network
@@ -120,7 +120,7 @@ services:
       - db-data:/var/lib/mysql
 
   frontend:
-    image: frappe/erpnext:v16.63.0@sha256:66f598e3a74c0daf05696974c7c8e96878e022a3d610fab13762e9ba85bc8316
+    image: frappe/erpnext:v16.63.0@sha256:6de1c47a36f474f626911c0a96cc0a55dbf45eeef2900f41f587bae073025452
     logging: *logging
     networks:
       - frappe_network
@@ -147,7 +147,7 @@ services:
       - "8080:8080"
 
   queue-long:
-    image: frappe/erpnext:v16.63.0@sha256:66f598e3a74c0daf05696974c7c8e96878e022a3d610fab13762e9ba85bc8316
+    image: frappe/erpnext:v16.63.0@sha256:6de1c47a36f474f626911c0a96cc0a55dbf45eeef2900f41f587bae073025452
     logging: *logging
     networks:
       - frappe_network
@@ -167,7 +167,7 @@ services:
       FRAPPE_REDIS_QUEUE: redis://redis-queue:6379
 
   queue-short:
-    image: frappe/erpnext:v16.63.0@sha256:66f598e3a74c0daf05696974c7c8e96878e022a3d610fab13762e9ba85bc8316
+    image: frappe/erpnext:v16.63.0@sha256:6de1c47a36f474f626911c0a96cc0a55dbf45eeef2900f41f587bae073025452
     logging: *logging
     networks:
       - frappe_network
@@ -207,7 +207,7 @@ services:
         condition: on-failure
 
   scheduler:
-    image: frappe/erpnext:v16.63.0@sha256:66f598e3a74c0daf05696974c7c8e96878e022a3d610fab13762e9ba85bc8316
+    image: frappe/erpnext:v16.63.0@sha256:6de1c47a36f474f626911c0a96cc0a55dbf45eeef2900f41f587bae073025452
     logging: *logging
     networks:
       - frappe_network
@@ -222,7 +222,7 @@ services:
       - logs:/home/frappe/frappe-bench/logs
 
   websocket:
-    image: frappe/erpnext:v16.63.0@sha256:66f598e3a74c0daf05696974c7c8e96878e022a3d610fab13762e9ba85bc8316
+    image: frappe/erpnext:v16.63.0@sha256:6de1c47a36f474f626911c0a96cc0a55dbf45eeef2900f41f587bae073025452
     logging: *logging
     networks:
       - frappe_network
