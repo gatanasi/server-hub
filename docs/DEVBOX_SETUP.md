@@ -269,8 +269,12 @@ systemctl --user daemon-reload && systemctl --user enable --now mise-upgrade.tim
 - **Agent CLIs** (Claude Code, Codex, Antigravity `agy`) come from their own
   installers and update themselves, not through apt or mise.
 - **Shared instructions and skills:** one `AGENTS.md` and one skills directory,
-  kept in a separate repo, serve every agent through symlinks:
+  kept in a separate repo, serve every agent through symlinks. Upstream skills,
+  such as Anthropic's `frontend-design`, are git submodules in that repo, linked
+  into its skills directory. Dependabot opens a PR there when upstream moves:
   ```bash
+  git clone --recurse-submodules <agents-repo-url> ~/projects/<agents-repo>
+  git -C ~/projects/<agents-repo> config submodule.recurse true   # git pull also moves the submodules
   ln -s ~/projects/<agents-repo>/AGENTS.md ~/.claude/CLAUDE.md
   ln -s ~/projects/<agents-repo>/AGENTS.md ~/.codex/AGENTS.md
   ln -s ~/projects/<agents-repo>/AGENTS.md ~/.gemini/GEMINI.md
@@ -424,6 +428,7 @@ DevTools `list_pages`.
 | Claude Code, Codex, `agy`, T3 Code | their own updaters | — |
 | `chrome-devtools-mcp` | `npx …@latest` | each time a server starts |
 | GitHub MCP image (Antigravity) | `docker pull ghcr.io/github/github-mcp-server` | manual |
+| Upstream skills in the agents repo (`frontend-design`) | Dependabot PR in that repo; after merging, `git pull` there | PR on weekdays; pull manual |
 | Claude plugins (Cloudflare) | `claude plugin marketplace update cloudflare && claude plugin update cloudflare@cloudflare` | manual |
 | Playwright browsers | `playwright install` in the project after a version bump | manual |
 
