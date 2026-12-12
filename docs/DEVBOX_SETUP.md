@@ -279,8 +279,10 @@ systemctl --user daemon-reload && systemctl --user enable --now mise-upgrade.tim
   ln -s ~/projects/<agents-repo>/AGENTS.md ~/.codex/AGENTS.md
   ln -s ~/projects/<agents-repo>/AGENTS.md ~/.gemini/GEMINI.md
   ln -s ~/projects/<agents-repo>/AGENTS.md ~/.agents/AGENTS.md
-  for d in ~/.claude ~/.codex ~/.agents; do ln -s ~/projects/<agents-repo>/skills "$d/skills"; done
+  for d in ~/.claude ~/.codex ~/.agents ~/.gemini/config; do ln -s ~/projects/<agents-repo>/skills "$d/skills"; done
   ```
+  agy reads skills from `~/.gemini/config/skills`, not `~/.gemini/skills`. T3
+  links its own agy profile's `config/skills` to that path.
 - **T3 Code** comes from its own installer and updates itself. It needs linger
   (above) to start at boot:
   ```bash
