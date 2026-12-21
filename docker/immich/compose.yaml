@@ -20,7 +20,6 @@ services:
       # Do not edit the next line. If you want to change the media storage location on your system, edit the value of UPLOAD_LOCATION in the .env file
       - ${UPLOAD_LOCATION}:/data
       # Re-downloadable data (reverse geocoding first), on the guest's SSD as the v4 guide asks.
-      # cache-owner hands it to 1000:1000.
       - ./cache:/cache
       - /etc/localtime:/etc/localtime:ro
     env_file:
@@ -32,11 +31,10 @@ services:
         condition: service_healthy
       database:
         condition: service_healthy
-      cache-owner:
-        condition: service_completed_successfully
     restart: always
-    # Non-root (audit M4), as documented in Immich's FAQ. UPLOAD_LOCATION must be owned by
-    # 1000:1000; Docker creates a missing bind directory as root, so chown it on a new host.
+    # Non-root (audit M4), as documented in Immich's FAQ. UPLOAD_LOCATION and ./cache must be owned
+    # by 1000:1000; Docker creates a missing bind directory as root, so on a new host create them
+    # first (mkdir cache && chown 1000:1000 cache).
     user: "1000:1000"
     group_add:
       - "992" # render on immich.vm: /dev/dri/renderD128 (VAAPI transcoding)
@@ -63,6 +61,8 @@ services:
       - .env
     restart: always
     # Non-root (audit M4). hwaccel.ml.yml already adds `video`; ROCm also needs render.
+    # model-cache must be owned by 1000:1000 and a new volume is root-owned, so on a new host chown
+    # it once: docker run --rm -v immich_model-cache:/c alpine chown 1000:1000 /c
     user: "1000:1000"
     group_add:
       - "992" # render on immich.vm: /dev/kfd and /dev/dri/renderD128
@@ -70,24 +70,8 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
-    depends_on:
-      cache-owner:
-        condition: service_completed_successfully
     healthcheck:
       disable: false
-
-  # One-shot: hands both caches to 1000:1000 before the server and ML start. The ML models are
-  # root-owned from when ML ran as root, and Docker creates a new volume or a missing bind
-  # directory as root. Runs on every deploy; no healthcheck, its exit code is the check.
-  cache-owner:
-    image: alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
-    logging: *logging
-    command: ["chown", "-R", "1000:1000", "/cache/ml", "/cache/server"]
-    volumes:
-      - model-cache:/cache/ml
-      - ./cache:/cache/server
-    network_mode: none
-    restart: "no"
 
   redis:
     container_name: immich_redis
