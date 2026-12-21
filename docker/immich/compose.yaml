@@ -104,6 +104,8 @@ services:
     # cut pg_upgrade short. Stop the stack, start only this service on the same tag with -upgrade
     # until its log says "Major upgrade ... complete", then deploy. This tag refuses to start on an
     # older cluster. See https://immich.app/blog/v4-migration
+    # Immich updates vchord itself but not pgvector (`vector`, which vchord needs). When a bump of
+    # this image raises pgvector, run `ALTER EXTENSION vector UPDATE` in the immich database.
     image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0@sha256:a1c18549fff597b92a7b7dbe25aac3f0a284195b2ca49d89a5fb15a1a226e0c3
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
