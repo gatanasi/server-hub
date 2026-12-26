@@ -18,8 +18,10 @@ services:
       GOOGLE_DRIVE_API_KEY: ${GOOGLE_DRIVE_API_KEY}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
       WORKER_COUNT: ${WORKER_COUNT}
+      REVERSE_MEMORY_LIMIT_MB: 8192 # Per conversion, in addition to the encoder
       DEFAULT_DRIVE_FOLDER_ID: "${DEFAULT_DRIVE_FOLDER_ID:-}"
     init: true
+    stop_grace_period: 30s # The server needs up to 17s to stop conversions and open downloads
     volumes:
       - ./uploads:/app/uploads
       - ./converted:/app/converted
