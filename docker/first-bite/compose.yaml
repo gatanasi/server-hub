@@ -78,7 +78,7 @@ services:
 
   adminer:
     container_name: first-bite-adminer
-    image: adminer:6.3.4@sha256:fa6bcb63968eaf5aa4a3a6dc94a6d9a1e9c076e47701a7864425eefc91dcc560
+    image: adminer:6.3.4@sha256:fddec136d213b480afcd54831b7c52bf7a6eeb95540dc6f7690a5ac381367d4a
     restart: unless-stopped
     environment:
       ADMINER_DEFAULT_SERVER: first-bite-db
