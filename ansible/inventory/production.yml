@@ -39,8 +39,9 @@ all:
     # Helper image for backup/restore operations (pinned for reproducibility)
     helper_image: alpine:3.23.2
 
-    # Timeout for stopping containers during backup/restore (seconds)
-    stop_timeout: 60
+    # Timeout for stopping containers during a backup (seconds). It overrides each
+    # service's stop_grace_period, so keep it at the longest one (first-bite: 80s).
+    stop_timeout: 80
 
     # ===========================================
     # Health Check Configuration
