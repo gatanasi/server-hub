@@ -53,6 +53,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
+        # Stops the app before the database when both are recreated, so that it
+        # can still save its work while it shuts down.
+        restart: true
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/api/health"]
       interval: 30s
