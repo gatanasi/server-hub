@@ -34,6 +34,10 @@ services:
     container_name: first-bite
     image: ghcr.io/gatanasi/first-bite:v1.6.1@sha256:2369741b111f69af5884f1f5b020a5912f3cacf7e382d4ef86d299b66a16dfa6
     restart: unless-stopped
+    # On SIGTERM the app answers the requests in flight (up to 35s), then waits
+    # for background work to stop (up to 30s). Docker's default of 10s would
+    # kill it before it is done.
+    stop_grace_period: 80s
     env_file:
       - path: .env
     environment:
