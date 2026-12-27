@@ -10,7 +10,7 @@ services:
   video-converter:
     container_name: video-converter
     logging: *logging
-    image: ghcr.io/gatanasi/video-converter:3.1.0@sha256:37f8bf3c469d4704d4a33052177866d0fc9e0d78f3de81ba03091a89e0dc43b6
+    image: ghcr.io/gatanasi/video-converter:3.1.2@sha256:ac320e4e60a5a03307cb9dc62e53e4af6dd65ca0751b8f8127265f5852370820
     restart: unless-stopped
     ports:
       - "8080:3000"
