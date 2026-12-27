@@ -33,7 +33,7 @@ services:
 
   car-price-tracker:
     container_name: car-price-tracker
-    image: ghcr.io/gatanasi/car-price-tracker:v3.4.0@sha256:4933157cf709d86ea6706a2738543ad92b94f3f3445d27ad63faa1fcabb72fbb
+    image: ghcr.io/gatanasi/car-price-tracker:v3.4.1@sha256:5cf7065bbd15acadae25828f2f2e410f9b0e3cf987148f584e638a57cdd09fed
     restart: unless-stopped
     # The server waits up to 10s for requests in flight and then stops the worker
     # and the browser, which takes up to 30s more when the browser has stalled.
