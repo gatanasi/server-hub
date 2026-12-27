@@ -1,7 +1,7 @@
 services:
   db:
     container_name: first-bite-db
-    image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
+    image: postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     restart: unless-stopped
     environment:
       TZ: ${TIMEZONE}
@@ -32,8 +32,12 @@ services:
 
   first-bite:
     container_name: first-bite
-    image: ghcr.io/gatanasi/first-bite:v1.6.0@sha256:2ed35ae5a8011e627978749e48ab3695af423bde92ee5b7d86a13f45066dac3a
+    image: ghcr.io/gatanasi/first-bite:v1.6.1@sha256:2369741b111f69af5884f1f5b020a5912f3cacf7e382d4ef86d299b66a16dfa6
     restart: unless-stopped
+    # On SIGTERM the app answers the requests in flight (up to 35s), then waits
+    # for background work to stop (up to 30s). Docker's default of 10s would
+    # kill it before it is done.
+    stop_grace_period: 80s
     env_file:
       - path: .env
     environment:
@@ -49,6 +53,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
+        # Stops the app before the database when both are recreated, so that it
+        # can still save its work while it shuts down.
+        restart: true
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/api/health"]
       interval: 30s
@@ -71,7 +78,7 @@ services:
 
   adminer:
     container_name: first-bite-adminer
-    image: adminer:6.3.2@sha256:e015fdd6b4fbe785851f034c5fa1455faa44cfea66904580cc101a9a24b918e1
+    image: adminer:6.3.4@sha256:fa6bcb63968eaf5aa4a3a6dc94a6d9a1e9c076e47701a7864425eefc91dcc560
     restart: unless-stopped
     environment:
       ADMINER_DEFAULT_SERVER: first-bite-db
