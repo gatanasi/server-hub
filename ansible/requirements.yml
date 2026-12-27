@@ -1,5 +1,16 @@
+# Installed from GitHub instead of Ansible Galaxy, whose outages (HTTP 503) fail every lint run.
+# List the dependencies of each collection too: ansible-galaxy looks up unlisted ones on Galaxy.
 collections:
   - name: ansible.posix
+    source: https://github.com/ansible-collections/ansible.posix.git
+    type: git
     version: 2.2.2
   - name: community.docker
+    source: https://github.com/ansible-collections/community.docker.git
+    type: git
     version: 5.4.2
+  # Dependency of community.docker
+  - name: community.library_inventory_filtering_v1
+    source: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: 1.1.5
