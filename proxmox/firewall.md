@@ -55,6 +55,7 @@ OUT Web(ACCEPT) -dest dc/caddy -log nolog
 
 [group common-allow]
 
+OUT NTP(ACCEPT) -log nolog # NTP time port
 IN Ping(ACCEPT) -log nolog
 IN SSH(ACCEPT) -source +dc/allowed-ssh -log nolog
 
