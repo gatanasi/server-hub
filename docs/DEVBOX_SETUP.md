@@ -17,7 +17,7 @@ configs.
 | | |
 |---|---|
 | OS | Ubuntu 26.04 LTS cloud image (`proxmox/templates/ubuntu26-server-vm.sh`) |
-| Resources | 8 vCPU, 16 GiB RAM, 100 GB disk, 4 GiB swapfile |
+| Resources | 12 vCPU, 24 GiB RAM, 100 GB disk, 4 GiB swapfile |
 
 ## Design decisions
 

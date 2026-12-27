@@ -164,6 +164,7 @@ GROUP common-logging
 - Hostname: github-runner
 - Type: qemu
 - IP: 10.10.10.229
+- Outbound policy: `DROP` (`policy_out`), so only traffic matching an `OUT` rule is allowed
 - Firewall rules
 ```text
 GROUP common-noise
