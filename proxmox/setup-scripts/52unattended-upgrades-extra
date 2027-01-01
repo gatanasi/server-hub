@@ -1,0 +1,21 @@
+// Managed in server-hub: proxmox/setup-scripts/52unattended-upgrades-extra
+// Installed by base.sh and by ansible/playbooks/configure-unattended-upgrades.yml.
+//
+// By default unattended-upgrades only takes packages from the main and security
+// repos. The entries below are added to those defaults, and the ones for repos a
+// guest doesn't have are ignored. They come from the `release` lines of
+// `apt-cache policy`.
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+APT::Periodic::AutocleanInterval "7";
+
+Unattended-Upgrade::Origins-Pattern {
+    "origin=Debian,codename=${distro_codename}-updates,label=Debian";
+    "origin=Ubuntu,archive=${distro_codename}-updates,label=Ubuntu";
+    // A Docker update restarts dockerd, and with it the guest's containers.
+    "origin=Docker,archive=${distro_codename},label=Docker CE";
+    "origin=Tailscale,codename=${distro_codename},label=Tailscale";
+    "origin=cloudflared,label=cloudflared";
+};
+
+Unattended-Upgrade::Remove-Unused-Dependencies "true";

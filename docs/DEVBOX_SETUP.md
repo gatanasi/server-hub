@@ -45,7 +45,7 @@ configs.
 ## 2. Base system
 
 ```bash
-sh proxmox/setup-scripts/base.sh                 # qemu-guest-agent, unattended-upgrades
+sh proxmox/setup-scripts/base.sh                 # qemu-guest-agent, unattended-upgrades for all repos
 sudo timedatectl set-timezone Europe/Zurich
 
 # 4 GiB swapfile (also gives systemd-oomd swap pressure to act on)
@@ -96,16 +96,15 @@ vm.vfs_cache_pressure = 50
 SystemMaxUse=500M
 ```
 
-`/etc/apt/apt.conf.d/51unattended-upgrades-devbox`: cleanup, plus automatic
-updates from the vendor repos. The origins come from the `release` lines of
+`/etc/apt/apt.conf.d/51unattended-upgrades-devbox`: kernel cleanup, plus automatic
+updates from the vendor repos that only devbox uses. `base.sh` already covers
+Ubuntu's `-updates` and Docker. The origins come from the `release` lines of
 `apt-cache policy`.
 ```text
 Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
-Unattended-Upgrade::Remove-Unused-Dependencies "true";
 
 Unattended-Upgrade::Origins-Pattern {
     "origin=Google LLC,archive=stable";
-    "origin=Docker,archive=${distro_codename},label=Docker CE";
     "origin=gh,codename=stable";
     "origin=mise repository,archive=stable";
 };

@@ -1,0 +1,56 @@
+---
+# configure-unattended-upgrades.yml - Automatic apt updates on the Docker hosts
+#
+# Installs unattended-upgrades and the configuration shared with
+# proxmox/setup-scripts/base.sh, so that updates from all repos (such as Docker and
+# -updates) install themselves, not only those from main and security.
+#
+# It doesn't upgrade anything itself: the guest's apt-daily-upgrade.timer does, every
+# morning. To upgrade right away, run `sudo unattended-upgrade -v` on the guest.
+#
+# Usage (from ansible/ on deployer.vm; -K asks for the sudo password of the guests):
+#   # All Docker hosts (they must share the same sudo password)
+#   ansible-playbook playbooks/configure-unattended-upgrades.yml -K
+#
+#   # One host
+#   ansible-playbook playbooks/configure-unattended-upgrades.yml -K -l immich.vm
+#
+#   # Dry run
+#   ansible-playbook playbooks/configure-unattended-upgrades.yml -K --check --diff
+#
+
+- name: Configure unattended-upgrades
+  hosts: docker_hosts
+  gather_facts: false
+  become: true
+
+  tasks:
+    # By default apt only warns about a repo it can't refresh (e.g. after its signing key
+    # changed) and keeps using the old package list, so updates stop without an error.
+    - name: Refresh the package lists and fail if any repo is broken
+      ansible.builtin.command: apt-get update -o APT::Update::Error-Mode=any # noqa: command-instead-of-module
+      changed_when: false
+      check_mode: false
+
+    - name: Install unattended-upgrades
+      ansible.builtin.apt:
+        name: unattended-upgrades
+        state: present
+
+    - name: Install the shared configuration
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../../proxmox/setup-scripts/52unattended-upgrades-extra"
+        dest: /etc/apt/apt.conf.d/52unattended-upgrades-extra
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Check whether a reboot is pending
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_required
+
+    - name: Report a pending reboot
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} needs a reboot to finish an update (usually a new kernel)."
+      when: reboot_required.stat.exists
