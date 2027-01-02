@@ -111,7 +111,7 @@ services:
 
   # --- The "Managers" ---
   radarr:
-    image: lscr.io/linuxserver/radarr:7.1.2@sha256:70ac2568d013c5dbdd19c4d44096aa21bf6bd4f72df1c0acbb5a032074b3ca3d
+    image: lscr.io/linuxserver/radarr:7.1.2@sha256:19c62708aa10459ab1a71261e0b3d4827f619a08a6b0d9b10deea854b587f25a
     container_name: radarr
     logging: *logging
     environment:
@@ -135,7 +135,7 @@ services:
       start_interval: 5s
 
   sonarr:
-    image: lscr.io/linuxserver/sonarr:4.0.20@sha256:d6bac2bcea29983e4588289bfcea8264639a7f2fce5d2a71af2c4283c15e9293
+    image: lscr.io/linuxserver/sonarr:4.0.20@sha256:ef73b1d80bb71ca20de19b95079b714cab67b685ecf9e6b442cabdbb1da9fbd7
     container_name: sonarr
     logging: *logging
     environment:
@@ -159,7 +159,7 @@ services:
       start_interval: 5s
 
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:3.2.1@sha256:e89b1e7cabe90c1764742170febaaf01bb8feb2e59c1bbcdb76a3db20fd33c3f
+    image: lscr.io/linuxserver/prowlarr:3.2.1@sha256:1e7ebf860496bf38d1fd2886a8589ec13b833f56f41e5a02f2ced826292673ae
     container_name: prowlarr
     logging: *logging
     environment:
@@ -201,7 +201,7 @@ services:
       start_interval: 5s
 
   bazarr:
-    image: lscr.io/linuxserver/bazarr:1.6.3@sha256:80949d78aac6b9b1fb7a242b480e74b0370a80be966fc14bdd2133ecd93098fa
+    image: lscr.io/linuxserver/bazarr:1.6.3@sha256:8407a4208d7588b6dea994dec1e51268cf749c88d2931239d720fe01f0c44966
     container_name: bazarr
     logging: *logging
     environment:
@@ -259,7 +259,7 @@ services:
 
   # --- Quality Profile Sync ---
   recyclarr:
-    image: ghcr.io/recyclarr/recyclarr:9.3.0@sha256:a6fc5ce8b9597e05d525520812dfc9fad6e589929fc63de714ed3336894601eb
+    image: ghcr.io/recyclarr/recyclarr:9.4.0@sha256:0e9c10b044b092ec5e00bd0fc6b0a31e7b9db6c3d107865cb11cd4564d9a8b6d
     container_name: recyclarr
     logging: *logging
     user: ${PUID}:${PGID}
