@@ -45,7 +45,7 @@ configs.
 ## 2. Base system
 
 ```bash
-sh proxmox/setup-scripts/base.sh                 # qemu-guest-agent, unattended-upgrades for all repos
+sh proxmox/setup-scripts/base.sh                 # unattended-upgrades, qemu-guest-agent
 sudo timedatectl set-timezone Europe/Zurich
 
 # 4 GiB swapfile (also gives systemd-oomd swap pressure to act on)

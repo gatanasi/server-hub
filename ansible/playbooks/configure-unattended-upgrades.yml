@@ -1,9 +1,9 @@
 ---
 # configure-unattended-upgrades.yml - Automatic apt updates on the Docker hosts
 #
-# Installs unattended-upgrades and the configuration shared with
-# proxmox/setup-scripts/base.sh, so that updates from all repos (such as Docker and
-# -updates) install themselves, not only those from main and security.
+# Installs unattended-upgrades and proxmox/setup-scripts/52unattended-upgrades-extra, so
+# that updates from the repos listed in that file (such as Docker and -updates) install
+# themselves, not only those from main and security. New guests get it from base.sh.
 #
 # It doesn't upgrade anything itself: the guest's apt-daily-upgrade.timer does, every
 # morning. To upgrade right away, run `sudo unattended-upgrade -v` on the guest.
@@ -15,7 +15,7 @@
 #   # One host
 #   ansible-playbook playbooks/configure-unattended-upgrades.yml -K -l immich.vm
 #
-#   # Dry run
+#   # Dry run (still refreshes the package lists, to find broken repos)
 #   ansible-playbook playbooks/configure-unattended-upgrades.yml -K --check --diff
 #
 

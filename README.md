@@ -81,10 +81,13 @@ For detailed setup and workflow examples, see
 
 ### Keep Docker Hosts Updated
 
-The Docker hosts install updates from all their apt repos each morning through
-unattended-upgrades. `proxmox/setup-scripts/base.sh` sets this up on a new guest.
-To apply it to existing Docker hosts, or to check that none of their repos is
-broken, run this on the deployer:
+The Docker hosts install updates each morning through unattended-upgrades. Besides
+the main and security repos, it only covers those listed in
+`proxmox/setup-scripts/52unattended-upgrades-extra`, so add any new apt repo there.
+
+`proxmox/setup-scripts/base.sh` sets this up on a new guest. To apply it to existing
+Docker hosts, or to check that none of their repos is broken, run this on the
+deployer:
 
 ```bash
 cd ansible && ansible-playbook playbooks/configure-unattended-upgrades.yml -K
