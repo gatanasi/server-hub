@@ -79,6 +79,20 @@ For detailed setup and workflow examples, see
 [docs/GITOPS_SETUP.md](docs/GITOPS_SETUP.md) and
 [docs/BACKUP_STRATEGY.md](docs/BACKUP_STRATEGY.md).
 
+### Keep Docker Hosts Updated
+
+The Docker hosts install updates each morning through unattended-upgrades. Besides
+the main and security repos, it only covers those listed in
+`proxmox/setup-scripts/52unattended-upgrades-extra`, so add any new apt repo there.
+
+`proxmox/setup-scripts/base.sh` sets this up on a new guest. To apply it to existing
+Docker hosts, or to check that none of their repos is broken, run this on the
+deployer:
+
+```bash
+cd ansible && ansible-playbook playbooks/configure-unattended-upgrades.yml -K
+```
+
 ## Secrets And Security
 
 - Do not commit plaintext `.env` files.
